@@ -48,26 +48,25 @@ export function checkBottomCollision(piece: Piece, board: Board): boolean {
   return checkCollision(piece, board, 0, -1);
 }
 
-export function canRotate(piece: Piece, board: Board, clockwise: boolean): boolean {
+export function canRotate(piece: Piece, board: Board, clockwise: boolean): { x: number, y: number } | null {
+  if (piece.type === 'O') {
+    return { x: 0, y: 0 };
+  }
+
   const testPiece = piece.clone();
-  
   if (clockwise) {
     testPiece.rotateClockwise();
   } else {
     testPiece.rotateCounterClockwise();
   }
-  
-  // Test with SRS wall kicks
-  const wallKicks = testPiece.getWallKicks();
-  
+
+  const wallKicks = piece.getWallKicks(clockwise);
+
   for (const kick of wallKicks) {
     if (!checkCollision(testPiece, board, kick.x, kick.y)) {
-      // Apply the successful wall kick to the original piece
-      piece.position.x += kick.x;
-      piece.position.y += kick.y;
-      return true;
+      return kick;
     }
   }
-  
-  return false;
+
+  return null;
 }

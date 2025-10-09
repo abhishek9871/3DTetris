@@ -330,7 +330,10 @@ export class GameEngine {
 
   public rotatePieceClockwise(): void {
     if (this.currentState !== GameStateEnum.PLAYING || !this.currentPiece) return;
-    if (canRotate(this.currentPiece, this.board, true)) {
+    const kick = canRotate(this.currentPiece, this.board, true);
+    if (kick) {
+      this.currentPiece.position.x += kick.x;
+      this.currentPiece.position.y += kick.y;
       this.currentPiece.rotateClockwise();
       if (this.isPieceOnGround) {
         this.lockDelayTimer = Date.now();
@@ -340,7 +343,10 @@ export class GameEngine {
 
   public rotatePieceCounterClockwise(): void {
     if (this.currentState !== GameStateEnum.PLAYING || !this.currentPiece) return;
-    if (canRotate(this.currentPiece, this.board, false)) {
+    const kick = canRotate(this.currentPiece, this.board, false);
+    if (kick) {
+      this.currentPiece.position.x += kick.x;
+      this.currentPiece.position.y += kick.y;
       this.currentPiece.rotateCounterClockwise();
       if (this.isPieceOnGround) {
         this.lockDelayTimer = Date.now();

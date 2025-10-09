@@ -67,14 +67,31 @@ const SHAPES: Record<string, { shape: number[][], color: string }> = {
   }
 };
 
-// SRS wall kick data
-const WALL_KICKS = [
-  { x: 0, y: 0 },   // Test 1: No offset
-  { x: -1, y: 0 },  // Test 2: Move left
-  { x: 1, y: 0 },   // Test 3: Move right
-  { x: -2, y: 0 },  // Test 4: Move left by 2
-  { x: 0, y: -1 }   // Test 5: Move down
-];
+type WallKickData = { [key: string]: { x: number, y: number }[] };
+
+// SRS wall kick data for J, L, S, T, Z pieces
+const WALL_KICKS_JLSTZ: WallKickData = {
+  '0-1': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: -1, y: 1 }, { x: 0, y: -2 }, { x: -1, y: -2 }],
+  '1-0': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: -1 }, { x: 0, y: 2 }, { x: 1, y: 2 }],
+  '1-2': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: -1 }, { x: 0, y: 2 }, { x: 1, y: 2 }],
+  '2-1': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: -1, y: 1 }, { x: 0, y: -2 }, { x: -1, y: -2 }],
+  '2-3': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: -2 }, { x: 1, y: -2 }],
+  '3-2': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: 2 }, { x: -1, y: 2 }],
+  '3-0': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: 2 }, { x: -1, y: 2 }],
+  '0-3': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: -2 }, { x: 1, y: -2 }],
+};
+
+// SRS wall kick data for I piece
+const WALL_KICKS_I: WallKickData = {
+  '0-1': [{ x: 0, y: 0 }, { x: -2, y: 0 }, { x: 1, y: 0 }, { x: -2, y: -1 }, { x: 1, y: 2 }],
+  '1-0': [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: -1, y: 0 }, { x: 2, y: 1 }, { x: -1, y: -2 }],
+  '1-2': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: 2, y: 0 }, { x: -1, y: 2 }, { x: 2, y: -1 }],
+  '2-1': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: -2, y: 0 }, { x: 1, y: -2 }, { x: -2, y: 1 }],
+  '2-3': [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: -1, y: 0 }, { x: 2, y: 1 }, { x: -1, y: -2 }],
+  '3-2': [{ x: 0, y: 0 }, { x: -2, y: 0 }, { x: 1, y: 0 }, { x: -2, y: -1 }, { x: 1, y: 2 }],
+  '3-0': [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: -2, y: 0 }, { x: 1, y: -2 }, { x: -2, y: 1 }],
+  '0-3': [{ x: 0, y: 0 }, { x: -1, y: 0 }, { x: 2, y: 0 }, { x: -1, y: 2 }, { x: 2, y: -1 }],
+};
 
 export class Piece {
   shape: number[][];
@@ -179,8 +196,18 @@ export class Piece {
     this.shape = this.baseShape;
   }
 
-  getWallKicks(): { x: number, y: number }[] {
-    return WALL_KICKS;
+  getWallKicks(clockwise: boolean): { x: number, y: number }[] {
+    const from = this.rotation;
+    const to = clockwise ? (this.rotation + 1) % 4 : (this.rotation + 3) % 4;
+    const key = `${from}-${to}`;
+
+    if (this.type === 'I') {
+      return WALL_KICKS_I[key];
+    }
+    if (this.type === 'O') {
+      return [];
+    }
+    return WALL_KICKS_JLSTZ[key];
   }
 }
 
